@@ -6,25 +6,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pengadaan Buku Baru - Sistem Perpustakaan Kampus</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Tema Warna Coklat Putih Perpustakaan PPRI -->
     <link rel="stylesheet" href="{{ asset('css/style-perpustakaan.css') }}">
 </head>
 <body>
 
-    <!-- Sidebar Komponen Bersama -->
     @include('partials.sidebar')
 
-    <!-- Main Content Wrapper -->
     <div class="main-wrapper">
-        <!-- Top Navbar -->
+
         <header class="top-navbar">
             <div class="top-left">
                 <button class="toggle-btn" id="sidebarToggle" aria-label="Toggle menu">
@@ -50,15 +45,13 @@
             </div>
         </header>
 
-        <!-- Main Content Area -->
         <main class="content-area">
-            <!-- Header Judul Modul -->
+
             <div class="page-header">
                 <h1>Pengadaan Buku Baru</h1>
                 <p>Kelola data mitra supplier penerbit dan transaksi masuknya stok buku baru ke perpustakaan kampus, revisi penerimaan fisik buku, serta arsip anggaran pengadaan.</p>
             </div>
 
-            <!-- Pesan Notifikasi Sukses / Gagal -->
             @if(session('success'))
                 <div class="alert-box" id="flashAlert">
                     <div class="alert-content">
@@ -93,7 +86,6 @@
                 </div>
             @endif
 
-            <!-- 4 Kartu Statistik Pengadaan -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-info">
@@ -136,30 +128,26 @@
                 </div>
             </div>
 
-            <!-- Tab Navigasi: Pengadaan Stok vs Data Supplier -->
             <div class="tab-nav">
-                <a href="{{ route('pengadaan.index', ['tab' => 'pengadaan']) }}" 
+                <a href="{{ route('pengadaan.index', ['tab' => 'pengadaan']) }}"
                    class="tab-btn {{ $tab === 'pengadaan' ? 'active' : '' }}">
                     <i class="bi bi-boxes"></i> Riwayat Pengadaan Stok Buku ({{ count($pengadaan) }})
                 </a>
-                <a href="{{ route('pengadaan.index', ['tab' => 'supplier']) }}" 
+                <a href="{{ route('pengadaan.index', ['tab' => 'supplier']) }}"
                    class="tab-btn {{ $tab === 'supplier' ? 'active' : '' }}">
                     <i class="bi bi-building"></i> Data Master Supplier Mitra ({{ count($suppliers) }})
                 </a>
             </div>
 
-            <!-- ========================================== -->
-            <!-- TAB 1: RIWAYAT TRANSAKSI PENGADAAN BUKU -->
-            <!-- ========================================== -->
             @if($tab === 'pengadaan')
-                <!-- Form Pencarian Pengadaan -->
+
                 <div class="filter-card">
                     <form action="{{ route('pengadaan.index') }}" method="GET" class="filter-form">
                         <input type="hidden" name="tab" value="pengadaan">
                         <div class="search-input-group">
                             <i class="bi bi-search"></i>
-                            <input type="text" name="search" class="form-control" 
-                                   placeholder="Cari nomor PO pengadaan, nama supplier, atau judul buku..." 
+                            <input type="text" name="search" class="form-control"
+                                   placeholder="Cari nomor PO pengadaan, nama supplier, atau judul buku..."
                                    value="{{ request('search') }}">
                         </div>
 
@@ -175,7 +163,6 @@
                     </form>
                 </div>
 
-                <!-- Tabel Data Pengadaan Buku -->
                 <div class="table-card">
                     <div class="table-header-box">
                         <h3>
@@ -244,21 +231,19 @@
                                         </td>
                                         <td style="text-align: center;">
                                             <div class="action-group" style="justify-content: center;">
-                                                <!-- Edit / Revisi Stok -->
+
                                                 <button type="button" class="btn-action edit" title="Revisi Jumlah Stok / Data Pengadaan"
                                                         onclick="editPengadaanModal({{ json_encode($item) }})">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </button>
 
-                                                <!-- Detail Pengadaan -->
                                                 <button type="button" class="btn-action view" title="Lihat Detail Transaksi"
                                                         onclick="viewPengadaanDetail({{ json_encode($item) }})">
                                                     <i class="bi bi-eye"></i>
                                                 </button>
 
-                                                <!-- Batal / Hapus Pengadaan -->
                                                 <button type="button" class="btn-action delete" title="Batalkan Transaksi Pengadaan"
-                                                        onclick="confirmDeletePengadaan({{ $item->id_pengadaan }}, '{{ $item->kode_pengadaan }}', {{ $item->jumlah_masuk }})">
+                                                        onclick="confirmDeletePengadaan({{ $item->id_pengadaan }}, {{ json_encode($item->kode_pengadaan) }}, {{ $item->jumlah_masuk }})">
                                                     <i class="bi bi-trash3"></i>
                                                 </button>
                                             </div>
@@ -280,18 +265,15 @@
                     </div>
                 </div>
 
-            <!-- ========================================== -->
-            <!-- TAB 2: DATA MASTER SUPPLIER -->
-            <!-- ========================================== -->
             @else
-                <!-- Form Pencarian Supplier -->
+
                 <div class="filter-card">
                     <form action="{{ route('pengadaan.index') }}" method="GET" class="filter-form">
                         <input type="hidden" name="tab" value="supplier">
                         <div class="search-input-group">
                             <i class="bi bi-search"></i>
-                            <input type="text" name="search" class="form-control" 
-                                   placeholder="Cari kode supplier, nama vendor, kontak person, atau email..." 
+                            <input type="text" name="search" class="form-control"
+                                   placeholder="Cari kode supplier, nama vendor, kontak person, atau email..."
                                    value="{{ request('search') }}">
                         </div>
 
@@ -307,7 +289,6 @@
                     </form>
                 </div>
 
-                <!-- Tabel Data Supplier -->
                 <div class="table-card">
                     <div class="table-header-box">
                         <h3>
@@ -364,15 +345,14 @@
                                         </td>
                                         <td style="text-align: center;">
                                             <div class="action-group" style="justify-content: center;">
-                                                <!-- Edit Supplier -->
+
                                                 <button type="button" class="btn-action edit" title="Edit Data Supplier"
                                                         onclick="editSupplierModal({{ json_encode($supp) }})">
                                                     <i class="bi bi-pencil-square"></i>
                                                 </button>
 
-                                                <!-- Hapus Supplier -->
                                                 <button type="button" class="btn-action delete" title="Hapus Data Supplier"
-                                                        onclick="confirmDeleteSupplier({{ $supp->id_supplier }}, '{{ addslashes($supp->nama_supplier) }}')">
+                                                        onclick="confirmDeleteSupplier({{ $supp->id_supplier }}, {{ json_encode($supp->nama_supplier) }})">
                                                     <i class="bi bi-trash3"></i>
                                                 </button>
                                             </div>
@@ -397,11 +377,6 @@
         </main>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- MODAL-MODAL AKSI (INSERT, UPDATE, READ, DELETE) -->
-    <!-- ========================================================== -->
-
-    <!-- MODAL 1: Tambah Pengadaan Buku Baru (Insert) -->
     <div class="modal-overlay" id="modalAddPengadaan">
         <div class="modal-card">
             <div class="modal-header">
@@ -415,7 +390,7 @@
                         <label for="po_supplier">Pilih Mitra Supplier / Penerbit <span class="required">*</span></label>
                         <select name="id_supplier" id="po_supplier" class="form-select" required>
                             <option value="">-- Pilih Supplier Rekanan --</option>
-                            @foreach($suppliers as $sp)
+                            @foreach($allSuppliers as $sp)
                                 <option value="{{ $sp->id_supplier }}">{{ $sp->nama_supplier }} ({{ $sp->kode_supplier }})</option>
                             @endforeach
                         </select>
@@ -477,7 +452,6 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Tambah Supplier Baru (Insert Supplier) -->
     <div class="modal-overlay" id="modalAddSupplier">
         <div class="modal-card">
             <div class="modal-header">
@@ -521,7 +495,6 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Edit Pengadaan / Revisi Jumlah Stok (Update) -->
     <div class="modal-overlay" id="modalEditPengadaan">
         <div class="modal-card">
             <div class="modal-header">
@@ -540,7 +513,7 @@
                     <div class="form-group">
                         <label for="edit_po_supplier">Supplier Rekanan <span class="required">*</span></label>
                         <select name="id_supplier" id="edit_po_supplier" class="form-select" required>
-                            @foreach($suppliers as $sp)
+                            @foreach($allSuppliers as $sp)
                                 <option value="{{ $sp->id_supplier }}">{{ $sp->nama_supplier }}</option>
                             @endforeach
                         </select>
@@ -585,7 +558,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Edit Data Supplier (Update Supplier) -->
     <div class="modal-overlay" id="modalEditSupplier">
         <div class="modal-card">
             <div class="modal-header">
@@ -630,7 +602,6 @@
         </div>
     </div>
 
-    <!-- MODAL 5: Detail Pengadaan (Read Detail) -->
     <div class="modal-overlay" id="modalDetailPengadaan">
         <div class="modal-card">
             <div class="modal-header">
@@ -684,7 +655,6 @@
         </div>
     </div>
 
-    <!-- MODAL 6: Hapus / Batalkan Pengadaan (Delete) -->
     <div class="modal-overlay" id="modalDeletePengadaan">
         <div class="modal-card" style="max-width: 440px;">
             <div class="modal-header">
@@ -714,7 +684,6 @@
         </div>
     </div>
 
-    <!-- MODAL 7: Hapus Supplier (Delete Supplier) -->
     <div class="modal-overlay" id="modalDeleteSupplier">
         <div class="modal-card" style="max-width: 440px;">
             <div class="modal-header">
@@ -731,7 +700,7 @@
                     </p>
                     <h4 id="deleteNamaSupplier" style="font-size: 15px; font-weight: 700; color: #D32F2F; background: #FFEBEE; padding: 10px; border-radius: 8px; border: 1px solid #FFCDD2;"></h4>
                     <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px;">
-                        Supplier yang memiliki transaksi pengadaan tidak dapat dihapus demi integritas data.
+                        Supplier yang memiliki riwayat pengadaan tidak dapat dihapus.
                     </p>
                 </div>
                 <div class="modal-footer" style="justify-content: center;">
@@ -744,17 +713,9 @@
         </div>
     </div>
 
-    <!-- Javascript Modal & Perhitungan -->
+    <script src="{{ asset('js/perpustakaan.js') }}"></script>
     <script>
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-
-        // Hitung perkiraan biaya realtime di modal tambah
         function hitungTotalBiayaAdd() {
             const jml = parseInt(document.getElementById('po_jumlah').value) || 0;
             const hrg = parseFloat(document.getElementById('po_harga').value) || 0;
@@ -762,9 +723,8 @@
             document.getElementById('po_total_preview').innerText = 'Rp ' + total.toLocaleString('id-ID');
         }
 
-        // Buka Modal Edit Pengadaan
         function editPengadaanModal(data) {
-            document.getElementById('formEditPengadaan').action = '/pengadaan/' + data.id_pengadaan;
+            document.getElementById('formEditPengadaan').action = '{{ url('/pengadaan') }}/' + data.id_pengadaan;
             document.getElementById('edit_po_kode').innerText = data.kode_pengadaan;
             document.getElementById('edit_po_buku').innerText = (data.buku ? data.buku.judul : 'Buku #' + data.id_buku);
             document.getElementById('edit_po_supplier').value = data.id_supplier;
@@ -776,7 +736,6 @@
             openModal('modalEditPengadaan');
         }
 
-        // Tampilkan Detail Pengadaan
         function viewPengadaanDetail(data) {
             document.getElementById('dtl_po_kode').innerText = data.kode_pengadaan;
             document.getElementById('dtl_po_buku').innerText = (data.buku ? data.buku.judul : 'Buku #' + data.id_buku);
@@ -790,16 +749,14 @@
             openModal('modalDetailPengadaan');
         }
 
-        // Konfirmasi Hapus Pengadaan
         function confirmDeletePengadaan(id, kode, jml) {
-            document.getElementById('formDeletePengadaan').action = '/pengadaan/' + id;
+            document.getElementById('formDeletePengadaan').action = '{{ url('/pengadaan') }}/' + id;
             document.getElementById('deleteKodePengadaan').innerText = kode + ' (' + jml + ' eks)';
             openModal('modalDeletePengadaan');
         }
 
-        // Buka Modal Edit Supplier
         function editSupplierModal(data) {
-            document.getElementById('formEditSupplier').action = '/supplier/' + data.id_supplier;
+            document.getElementById('formEditSupplier').action = '{{ url('/supplier') }}/' + data.id_supplier;
             document.getElementById('edit_supp_nama').value = data.nama_supplier;
             document.getElementById('edit_supp_cp').value = data.kontak_person || '';
             document.getElementById('edit_supp_telp').value = data.telepon || '';
@@ -808,20 +765,10 @@
             openModal('modalEditSupplier');
         }
 
-        // Konfirmasi Hapus Supplier
         function confirmDeleteSupplier(id, nama) {
-            document.getElementById('formDeleteSupplier').action = '/supplier/' + id;
+            document.getElementById('formDeleteSupplier').action = '{{ url('/supplier') }}/' + id;
             document.getElementById('deleteNamaSupplier').innerText = nama;
             openModal('modalDeleteSupplier');
-        }
-
-        // Responsive sidebar toggle di HP
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('mobile-open');
-            });
         }
     </script>
 </body>

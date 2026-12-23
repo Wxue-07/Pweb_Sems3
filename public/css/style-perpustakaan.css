@@ -1,14 +1,14 @@
 :root {
-            --sidebar-bg: #79583F;        /* Coklat kayu */
-            --menu-active: #967455;       /* Coklat muda */
-            --bg-main: #F7F3ED;           /* Cream */
-            --card-bg: #FFFDF9;           /* Putih cream */
-            --border-beige: #E9DFD3;      /* Beige */
-            --btn-primary: #79583F;       /* Coklat kayu */
+            --sidebar-bg: #79583F;
+            --menu-active: #967455;
+            --bg-main: #F7F3ED;
+            --card-bg: #FFFDF9;
+            --border-beige: #E9DFD3;
+            --btn-primary: #79583F;
             --btn-hover: #674832;
-            --text-primary: #3E3026;      /* Coklat gelap */
-            --text-secondary: #8B7B6C;    /* Abu kecoklatan */
-            --table-header: #F3ECE3;      /* Beige muda */
+            --text-primary: #3E3026;
+            --text-secondary: #8B7B6C;
+            --table-header: #F3ECE3;
         }
 
         * {
@@ -26,7 +26,6 @@
             overflow-x: hidden;
         }
 
-        /* Sidebar Styling */
         .sidebar {
             width: 280px;
             background-color: var(--sidebar-bg);
@@ -201,7 +200,6 @@
             line-height: 1.4;
         }
 
-        /* Main Content Layout */
         .main-wrapper {
             margin-left: 280px;
             flex-grow: 1;
@@ -304,7 +302,6 @@
             border-color: var(--border-beige);
         }
 
-        /* Page Content Area */
         .content-area {
             padding: 28px 32px 48px 32px;
             flex-grow: 1;
@@ -327,7 +324,6 @@
             margin-top: 4px;
         }
 
-        /* Alert / Toast Messages */
         .alert-box {
             background-color: #FFFDF9;
             border: 1px solid var(--border-beige);
@@ -372,7 +368,6 @@
             cursor: pointer;
         }
 
-        /* Stat Cards */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -442,7 +437,6 @@
             color: #E65100;
         }
 
-        /* Filter & Search Bar */
         .filter-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-beige);
@@ -512,7 +506,10 @@
             box-shadow: 0 0 0 3px rgba(121, 88, 63, 0.15);
         }
 
-        /* Table Card Container */
+        .modal-body .form-select {
+            width: 100%;
+        }
+
         .table-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-beige);
@@ -658,7 +655,6 @@
             border: 1px solid #FFCDD2;
         }
 
-        /* Action Buttons */
         .action-group {
             display: flex;
             align-items: center;
@@ -699,7 +695,6 @@
             border-color: #D32F2F;
         }
 
-        /* Empty State */
         .empty-state {
             padding: 50px 20px;
             text-align: center;
@@ -719,7 +714,6 @@
             margin-bottom: 6px;
         }
 
-        /* Modals */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -821,7 +815,6 @@
             border-bottom-right-radius: 14px;
         }
 
-        /* Detail Modal Specifics */
         .detail-row {
             display: flex;
             padding: 10px 0;
@@ -857,7 +850,6 @@
             color: var(--text-primary);
         }
 
-        /* Animations */
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -868,7 +860,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Responsive Breakpoints */
         @media (max-width: 1024px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -903,10 +894,6 @@
             }
         }
 
-
-/* ==========================================================
-   UTILITY TAMBAHAN UNTUK MODUL ANGGOTA, TRANSAKSI & PENGADAAN
-   ========================================================== */
 .badge-status {
     display: inline-flex;
     align-items: center;
@@ -942,7 +929,6 @@
     border: 1px solid #E9DFD3;
 }
 
-/* Tabs Navigation untuk Sub-menu / Supplier & Pengadaan */
 .tab-nav {
     display: flex;
     gap: 8px;
@@ -963,6 +949,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    text-decoration: none;
 }
 .tab-btn:hover {
     color: #3E3026;

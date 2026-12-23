@@ -5,15 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrasi Akun Baru - Sistem Perpustakaan Kampus</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Tema Warna Coklat Putih Perpustakaan PPRI -->
     <link rel="stylesheet" href="{{ asset('css/style-perpustakaan.css') }}">
 
     <style>
@@ -93,7 +90,7 @@
 
     <div class="auth-container">
         <div class="auth-card">
-            <!-- Header Brand -->
+
             <div class="auth-brand">
                 <div class="brand-icon-big">
                     <i class="bi bi-person-plus-fill"></i>
@@ -102,7 +99,6 @@
                 <p>Pendaftaran Akun Baru Petugas / Admin</p>
             </div>
 
-            <!-- Pesan Notifikasi Error -->
             @if($errors->any())
                 <div class="alert-box alert-error" style="margin-bottom: 18px;">
                     <div class="alert-content">
@@ -116,36 +112,31 @@
                 </div>
             @endif
 
-            <!-- Form Registrasi -->
             <form action="{{ route('register.post') }}" method="POST">
                 @csrf
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="reg_name"><i class="bi bi-person"></i> Nama Lengkap <span class="required">*</span></label>
-                    <input type="text" name="name" id="reg_name" class="form-control" 
+                    <input type="text" name="name" id="reg_name" class="form-control"
                            placeholder="Contoh: Nama Petugas Perpustakaan" value="{{ old('name') }}" required autofocus>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="reg_email"><i class="bi bi-envelope"></i> Alamat Email <span class="required">*</span></label>
-                    <input type="email" name="email" id="reg_email" class="form-control" 
+                    <input type="email" name="email" id="reg_email" class="form-control"
                            placeholder="nama@uib.ac.id" value="{{ old('email') }}" required>
                 </div>
 
                 <div class="form-row" style="margin-bottom: 15px;">
                     <div class="form-group">
                         <label for="reg_password"><i class="bi bi-lock"></i> Kata Sandi <span class="required">*</span></label>
-                        <input type="password" name="password" id="reg_password" class="form-control" 
+                        <input type="password" name="password" id="reg_password" class="form-control"
                                placeholder="Min. 6 karakter" required>
                     </div>
                     <div class="form-group">
                         <label for="reg_password_confirmation"><i class="bi bi-lock-fill"></i> Konfirmasi <span class="required">*</span></label>
-                        <input type="password" name="password_confirmation" id="reg_password_confirmation" class="form-control" 
+                        <input type="password" name="password_confirmation" id="reg_password_confirmation" class="form-control"
                                placeholder="Ulangi kata sandi" required>
                     </div>
-                </div>
-
-                <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 20px;">
-                    <i class="bi bi-shield-check" style="color: #2E7D32;"></i> Data pengguna akan langsung disimpan dengan aman ke dalam tabel <code>users</code> database.
                 </div>
 
                 <button type="submit" class="btn-main" style="width: 100%; justify-content: center; padding: 12px; font-size: 15px;">
@@ -153,9 +144,8 @@
                 </button>
             </form>
 
-            <!-- Navigasi ke Login -->
             <div class="auth-footer">
-                Sudah memiliki akun terdaftar? 
+                Sudah memiliki akun terdaftar?
                 <a href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right"></i> Masuk di sini</a>
             </div>
         </div>

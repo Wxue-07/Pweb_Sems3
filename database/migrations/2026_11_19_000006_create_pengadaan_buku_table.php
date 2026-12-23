@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * Modul 5: Pengadaan Buku Baru (Rowin Journandez)
-     */
     public function up(): void
     {
         if (!Schema::hasTable('pengadaan_buku')) {
@@ -22,19 +18,15 @@ return new class extends Migration
                 $table->integer('jumlah_masuk')->default(1);
                 $table->decimal('harga_satuan', 12, 2)->default(0);
                 $table->decimal('total_biaya', 12, 2)->default(0);
-                $table->string('sumber_dana', 50)->default('Kas Perpustakaan'); // APBN / Yayasan, Hibah / Donasi, Kas Perpustakaan
+                $table->string('sumber_dana', 50)->default('Kas Perpustakaan');
                 $table->text('keterangan')->nullable();
 
-                // Foreign Keys
                 $table->foreign('id_supplier')->references('id_supplier')->on('supplier')->onDelete('cascade');
                 $table->foreign('id_buku')->references('id_buku')->on('buku')->onDelete('cascade');
             });
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('pengadaan_buku');

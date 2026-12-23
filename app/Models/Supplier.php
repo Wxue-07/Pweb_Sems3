@@ -9,7 +9,6 @@ class Supplier extends Model
 {
     use HasFactory;
 
-    // Modul 5: Rowin Journandez (Data Supplier)
     protected $table = 'supplier';
     protected $primaryKey = 'id_supplier';
     public $timestamps = false;
@@ -23,7 +22,6 @@ class Supplier extends Model
         'alamat',
     ];
 
-    // Relasi ke transaksi pengadaan buku
     public function pengadaan()
     {
         return $this->hasMany(Pengadaan::class, 'id_supplier', 'id_supplier');

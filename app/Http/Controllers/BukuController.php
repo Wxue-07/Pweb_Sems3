@@ -9,14 +9,10 @@ use Illuminate\Support\Facades\DB;
 
 class BukuController extends Controller
 {
-    /**
-     * Display a listing of books with statistics and filtering.
-     */
     public function index(Request $request)
     {
-        $query = Buku::query();
+        $query = Buku::with('rak');
 
-        // Search filter
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -24,16 +20,31 @@ class BukuController extends Controller
                   ->orWhere('isbn', 'like', "%{$search}%")
                   ->orWhere('penulis', 'like', "%{$search}%")
                   ->orWhere('penerbit', 'like', "%{$search}%")
-                  ->orWhere('kategori_rak', 'like', "%{$search}%");
+                  ->orWhere('kategori_rak', 'like', "%{$search}%")
+                  ->orWhereHas('rak', function ($qr) use ($search) {
+                      $qr->where('nama_rak', 'like', "%{$search}%")
+                         ->orWhere('kode_rak', 'like', "%{$search}%");
+                  });
             });
         }
 
-        // Category / Rak filter
-        if ($request->filled('kategori')) {
-            $query->where('kategori_rak', $request->kategori);
+        if ($request->filled('id_rak')) {
+            $rakId = $request->id_rak;
+            $rakTerpilih = Rak::find($rakId);
+            $query->where(function ($q) use ($rakId, $rakTerpilih) {
+                $q->where('id_rak', $rakId);
+                if ($rakTerpilih) {
+                    $q->orWhere(function ($sub) use ($rakTerpilih) {
+                        $sub->whereNull('id_rak')
+                            ->where(function ($k) use ($rakTerpilih) {
+                                $k->where('kategori_rak', 'like', "%{$rakTerpilih->kode_rak}%")
+                                  ->orWhere('kategori_rak', 'like', "%{$rakTerpilih->nama_rak}%");
+                            });
+                    });
+                }
+            });
         }
 
-        // Stock status filter
         if ($request->filled('status_stok')) {
             if ($request->status_stok === 'tersedia') {
                 $query->where('stok_tersedia', '>', 2);
@@ -44,32 +55,19 @@ class BukuController extends Controller
             }
         }
 
-        // Sort by ID descending or user choice
         $buku = $query->orderBy('id_buku', 'desc')->get();
+        $rakList = Rak::orderBy('kode_rak')->get();
 
-        // Calculate statistics
         $stats = [
             'total_judul' => Buku::count(),
             'total_stok' => (int) Buku::sum('stok_tersedia'),
-            'total_kategori' => Buku::whereNotNull('kategori_rak')->distinct('kategori_rak')->count('kategori_rak'),
+            'total_rak' => $rakList->count(),
             'stok_kritis' => Buku::where('stok_tersedia', '<=', 2)->count(),
         ];
 
-        // Unique categories for filter dropdown
-        $kategoriList = Buku::whereNotNull('kategori_rak')
-            ->where('kategori_rak', '!=', '')
-            ->distinct()
-            ->orderBy('kategori_rak')
-            ->pluck('kategori_rak');
-
-        $rakList = Rak::orderBy('kode_rak')->get();
-
-        return view('katalog-buku', compact('buku', 'stats', 'kategoriList', 'rakList'));
+        return view('katalog-buku', compact('buku', 'stats', 'rakList'));
     }
 
-    /**
-     * Store a newly created book.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -77,40 +75,25 @@ class BukuController extends Controller
             'judul' => 'required|string|max:200',
             'penulis' => 'nullable|string|max:100',
             'penerbit' => 'nullable|string|max:100',
-            'kategori_rak' => 'nullable|string|max:50',
+            'id_rak' => 'nullable|exists:rak_buku,id_rak',
+            'kategori_rak' => 'nullable|string|max:150',
             'sinopsis' => 'nullable|string',
             'stok_tersedia' => 'required|integer|min:0',
         ]);
 
-        $buku = Buku::create($validated);
-
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Buku baru berhasil ditambahkan ke katalog!',
-                'data' => $buku
-            ]);
+        if (!empty($validated['id_rak'])) {
+            $rak = Rak::find($validated['id_rak']);
+            if ($rak) {
+                $validated['kategori_rak'] = "{$rak->nama_rak} ({$rak->kode_rak})";
+            }
         }
 
-        return redirect()->back()->with('success', 'Buku baru "' . $buku->judul . '" berhasil ditambahkan ke katalog!');
+        $buku = Buku::create($validated);
+
+        return redirect()->route('katalog.buku')
+            ->with('success', 'Buku baru "' . $buku->judul . '" berhasil ditambahkan ke katalog!');
     }
 
-    /**
-     * Display the specified book details (JSON for modal / view).
-     */
-    public function show($id)
-    {
-        $buku = Buku::findOrFail($id);
-
-        return response()->json([
-            'success' => true,
-            'data' => $buku
-        ]);
-    }
-
-    /**
-     * Update the specified book.
-     */
     public function update(Request $request, $id)
     {
         $buku = Buku::findOrFail($id);
@@ -120,51 +103,44 @@ class BukuController extends Controller
             'judul' => 'required|string|max:200',
             'penulis' => 'nullable|string|max:100',
             'penerbit' => 'nullable|string|max:100',
-            'kategori_rak' => 'nullable|string|max:50',
+            'id_rak' => 'nullable|exists:rak_buku,id_rak',
+            'kategori_rak' => 'nullable|string|max:150',
             'sinopsis' => 'nullable|string',
             'stok_tersedia' => 'required|integer|min:0',
         ]);
 
-        $buku->update($validated);
-
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Informasi buku berhasil diperbarui!',
-                'data' => $buku
-            ]);
+        if (!empty($validated['id_rak'])) {
+            $rak = Rak::find($validated['id_rak']);
+            if ($rak) {
+                $validated['kategori_rak'] = "{$rak->nama_rak} ({$rak->kode_rak})";
+            }
+        } else {
+            $validated['id_rak'] = null;
+            if (!array_key_exists('kategori_rak', $validated)) {
+                $validated['kategori_rak'] = null;
+            }
         }
 
-        return redirect()->back()->with('success', 'Data buku "' . $buku->judul . '" berhasil diperbarui!');
+        $buku->update($validated);
+
+        return redirect()->route('katalog.buku')
+            ->with('success', 'Data buku "' . $buku->judul . '" berhasil diperbarui!');
     }
 
-    /**
-     * Remove the specified book from storage.
-     */
-    public function destroy(Request $request, $id)
+    public function destroy($id)
     {
         $buku = Buku::findOrFail($id);
 
-        // Check if book has loan references in peminjaman
-        $isBorrowed = DB::table('peminjaman')->where('id_buku', $id)->exists();
-        if ($isBorrowed) {
-            $msg = 'Buku ini tidak dapat dihapus karena masih tercatat dalam riwayat transaksi peminjaman!';
-            if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
-            }
-            return redirect()->back()->with('error', $msg);
+        $adaPeminjaman = DB::table('peminjaman')->where('id_buku', $id)->exists();
+        if ($adaPeminjaman) {
+            return redirect()->back()
+                ->with('error', 'Buku ini tidak dapat dihapus karena masih tercatat dalam riwayat transaksi peminjaman!');
         }
 
         $judul = $buku->judul;
         $buku->delete();
 
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => "Buku '{$judul}' berhasil dihapus dari sistem."
-            ]);
-        }
-
-        return redirect()->back()->with('success', "Buku '{$judul}' berhasil dihapus dari katalog!");
+        return redirect()->route('katalog.buku')
+            ->with('success', "Buku '{$judul}' berhasil dihapus dari katalog!");
     }
 }

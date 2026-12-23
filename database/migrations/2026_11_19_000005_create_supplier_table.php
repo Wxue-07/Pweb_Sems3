@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * Modul 5: Data Supplier (Rowin Journandez)
-     */
     public function up(): void
     {
         if (!Schema::hasTable('supplier')) {
@@ -25,9 +21,6 @@ return new class extends Migration
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('supplier');

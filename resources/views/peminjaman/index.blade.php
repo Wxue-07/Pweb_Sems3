@@ -6,25 +6,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Peminjaman Buku - Sistem Perpustakaan Kampus</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Tema Warna Coklat Putih Perpustakaan PPRI -->
     <link rel="stylesheet" href="{{ asset('css/style-perpustakaan.css') }}">
 </head>
 <body>
 
-    <!-- Sidebar Komponen Bersama -->
     @include('partials.sidebar')
 
-    <!-- Main Content Wrapper -->
     <div class="main-wrapper">
-        <!-- Top Navbar -->
+
         <header class="top-navbar">
             <div class="top-left">
                 <button class="toggle-btn" id="sidebarToggle" aria-label="Toggle menu">
@@ -47,15 +42,13 @@
             </div>
         </header>
 
-        <!-- Main Content Area -->
         <main class="content-area">
-            <!-- Header Judul Modul -->
+
             <div class="page-header">
                 <h1>Peminjaman Buku</h1>
-                <p>Catat transaksi sirkulasi peminjaman buku baru, edit peminjam atau buku, atur masa pinjam, dan hapus transaksi. Persetujuan pengembalian & denda dikelola khusus pada Modul Pengembalian Buku & Denda.</p>
+                <p>Kelola pencatatan peminjaman buku, ubah data peminjaman, dan pantau batas waktu pengembalian.</p>
             </div>
 
-            <!-- Pesan Notifikasi Sukses / Gagal -->
             @if(session('success'))
                 <div class="alert-box" id="flashAlert">
                     <div class="alert-content">
@@ -90,7 +83,6 @@
                 </div>
             @endif
 
-            <!-- 4 Kartu Statistik Peminjaman -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-info">
@@ -135,17 +127,15 @@
                 </div>
             </div>
 
-            <!-- Form Pencarian & Filter Status Peminjaman -->
             <div class="filter-card">
                 <form action="{{ route('peminjaman.index') }}" method="GET" class="filter-form">
                     <div class="search-input-group">
                         <i class="bi bi-search"></i>
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Cari kode transaksi, nama anggota peminjam, atau judul buku..." 
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Cari kode transaksi, nama anggota peminjam, atau judul buku..."
                                value="{{ request('search') }}">
                     </div>
 
-                    <!-- Filter Status -->
                     <select name="status" class="form-select" onchange="this.form.submit()">
                         <option value="">-- Semua Status Transaksi --</option>
                         <option value="Dipinjam" {{ request('status') == 'Dipinjam' ? 'selected' : '' }}>Sedang Dipinjam</option>
@@ -165,7 +155,6 @@
                 </form>
             </div>
 
-            <!-- Tabel Data Peminjaman Buku -->
             <div class="table-card">
                 <div class="table-header-box">
                     <h3>
@@ -270,21 +259,19 @@
                                     </td>
                                     <td style="text-align: center;">
                                         <div class="action-group" style="justify-content: center;">
-                                            <!-- Tombol Edit Transaksi Peminjaman -->
+
                                             <button type="button" class="btn-action edit" title="Edit Informasi Transaksi"
                                                     onclick="editPinjamModal({{ json_encode($item) }})">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
 
-                                            <!-- Tombol Detail -->
                                             <button type="button" class="btn-action view" title="Lihat Detail Transaksi"
                                                     onclick="viewPinjamDetail({{ json_encode($item) }})">
                                                 <i class="bi bi-eye"></i>
                                             </button>
 
-                                            <!-- Tombol Hapus / Batalkan -->
                                             <button type="button" class="btn-action delete" title="Hapus Transaksi Peminjaman"
-                                                    onclick="confirmDeletePinjam({{ $item->id_peminjaman }}, '{{ $item->kode_transaksi }}')">
+                                                    onclick="confirmDeletePinjam({{ $item->id_peminjaman }}, {{ json_encode($item->kode_transaksi) }})">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
                                         </div>
@@ -308,7 +295,6 @@
         </main>
     </div>
 
-    <!-- MODAL 1: Tambah Transaksi Peminjaman (Insert) -->
     <div class="modal-overlay" id="modalAddPinjam">
         <div class="modal-card">
             <div class="modal-header">
@@ -376,7 +362,6 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Edit Transaksi Peminjaman (Update Peminjam, Buku, Waktu) -->
     <div class="modal-overlay" id="modalEditPinjam">
         <div class="modal-card">
             <div class="modal-header">
@@ -387,16 +372,10 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-body">
-                    <!-- Info Pembatas Pengembalian & Denda -->
-                    <div style="background: #F8F4EE; border: 1px solid var(--border-beige); border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12px; color: var(--text-primary); line-height: 1.5;">
-                        <i class="bi bi-info-circle-fill" style="color: var(--btn-primary);"></i>
-                        <strong>Catatan Sistem:</strong> Anda dapat mengoreksi data peminjam, buku yang dipinjam, atau waktu transaksi. Persetujuan pengembalian buku dan kalkulasi denda <strong>hanya dapat disetujui melalui Modul Pengembalian & Denda</strong>.
-                    </div>
-
                     <div class="form-group">
                         <label for="edit_id_anggota">Anggota Peminjam <span class="required">*</span></label>
                         <select name="id_anggota" id="edit_id_anggota" class="form-select" required>
-                            @foreach($anggotaList as $agt)
+                            @foreach($allAnggotaList as $agt)
                                 <option value="{{ $agt->id_anggota }}">
                                     {{ $agt->nama_lengkap }} ({{ $agt->nomor_anggota }} - {{ $agt->jenis_anggota }})
                                 </option>
@@ -439,7 +418,6 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Detail Peminjaman (Read Detail) -->
     <div class="modal-overlay" id="modalDetailPinjam">
         <div class="modal-card">
             <div class="modal-header">
@@ -493,7 +471,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Batalkan / Hapus Transaksi (Delete) -->
     <div class="modal-overlay" id="modalDeletePinjam">
         <div class="modal-card" style="max-width: 440px;">
             <div class="modal-header">
@@ -523,22 +500,14 @@
         </div>
     </div>
 
-    <!-- Javascript Sederhana Modal & Aksi -->
+    <script src="{{ asset('js/perpustakaan.js') }}"></script>
     <script>
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-
-        // Hitung Jatuh Tempo otomatis pada form tambah
         function calculateAddDueDate() {
             const pinjamVal = document.getElementById('add_tanggal_pinjam').value;
             const durasiVal = parseInt(document.getElementById('add_durasi').value) || 7;
             if (pinjamVal) {
-                const d = new Date(pinjamVal);
+                const d = new Date(pinjamVal + 'T00:00:00');
                 d.setDate(d.getDate() + durasiVal);
                 const yyyy = d.getFullYear();
                 const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -547,9 +516,8 @@
             }
         }
 
-        // Buka Modal Edit Peminjaman (Update)
         function editPinjamModal(data) {
-            document.getElementById('formEditPinjam').action = '/peminjaman/' + data.id_peminjaman;
+            document.getElementById('formEditPinjam').action = '{{ url('/peminjaman') }}/' + data.id_peminjaman;
             document.getElementById('edit_id_anggota').value = data.id_anggota;
             document.getElementById('edit_id_buku').value = data.id_buku;
             document.getElementById('edit_tanggal_pinjam').value = data.tanggal_pinjam;
@@ -558,7 +526,6 @@
             openModal('modalEditPinjam');
         }
 
-        // Tampilkan Detail Peminjaman (Tersinkron dengan Pengembalian)
         function viewPinjamDetail(data) {
             document.getElementById('dtl_kode').innerText = data.kode_transaksi;
             document.getElementById('dtl_anggota').innerText = (data.anggota ? data.anggota.nama_lengkap + ' (' + data.anggota.nomor_anggota + ')' : 'ID #' + data.id_anggota);
@@ -567,7 +534,7 @@
             document.getElementById('dtl_jatuh_tempo').innerText = data.tanggal_jatuh_tempo;
             document.getElementById('dtl_tgl_kembali').innerText = data.tanggal_kembali ? data.tanggal_kembali : 'Belum dikembalikan (Menunggu di Modul Pengembalian)';
             document.getElementById('dtl_catatan').innerText = data.catatan || 'Tidak ada catatan.';
-            
+
             let badge = '';
             if (data.status_peminjaman === 'Selesai' || data.status_peminjaman === 'Sudah Dikembalikan') {
                 badge = '<span class="badge-status success"><i class="bi bi-check-circle-fill"></i> Sudah Dikembalikan</span>';
@@ -577,7 +544,7 @@
             document.getElementById('dtl_status').innerHTML = badge;
 
             if (data.pengembalian) {
-                document.getElementById('dtl_denda_info').innerHTML = 
+                document.getElementById('dtl_denda_info').innerHTML =
                     '<strong style="color: #79583F;">Rp ' + parseFloat(data.pengembalian.total_denda).toLocaleString('id-ID') + '</strong>' +
                     ' (' + data.pengembalian.status_pembayaran + ' - Kondisi: ' + data.pengembalian.kondisi_buku + ')';
             } else {
@@ -587,20 +554,10 @@
             openModal('modalDetailPinjam');
         }
 
-        // Konfirmasi Hapus Transaksi
         function confirmDeletePinjam(id, kode) {
-            document.getElementById('formDeletePinjam').action = '/peminjaman/' + id;
+            document.getElementById('formDeletePinjam').action = '{{ url('/peminjaman') }}/' + id;
             document.getElementById('deleteKodeTransaksi').innerText = kode;
             openModal('modalDeletePinjam');
-        }
-
-        // Toggle Sidebar Mobile
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('mobile-open');
-            });
         }
     </script>
 </body>

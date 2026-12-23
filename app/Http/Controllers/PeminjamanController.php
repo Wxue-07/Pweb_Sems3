@@ -10,18 +10,10 @@ use Illuminate\Http\Request;
 
 class PeminjamanController extends Controller
 {
-    /**
-     * Modul Transaksi Peminjaman Buku
-     * Sinkron dengan Modul Pengembalian Buku & Denda
-     */
-
-    // Menampilkan daftar peminjaman buku (Read)
     public function index(Request $request)
     {
-        // Eager load anggota, buku, dan data pengembalian/denda
         $query = Peminjaman::with(['anggota', 'buku', 'pengembalian']);
 
-        // Fitur Pencarian
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -37,7 +29,6 @@ class PeminjamanController extends Controller
             });
         }
 
-        // Filter status transaksi (Dipinjam / Selesai / Terlambat)
         if ($request->filled('status')) {
             if ($request->status === 'Dipinjam') {
                 $query->where('status_peminjaman', 'Dipinjam');
@@ -51,7 +42,6 @@ class PeminjamanController extends Controller
 
         $peminjaman = $query->orderBy('id_peminjaman', 'desc')->get();
 
-        // Hitung statistik untuk metric card
         $today = date('Y-m-d');
         $stats = [
             'total_transaksi' => Peminjaman::count(),
@@ -62,15 +52,21 @@ class PeminjamanController extends Controller
                                      ->count(),
         ];
 
-        // Ambil data anggota aktif dan buku untuk form insert & edit
         $anggotaList = Anggota::where('status_aktif', 'Aktif')->orderBy('nama_lengkap')->get();
+        $allAnggotaList = Anggota::orderBy('nama_lengkap')->get();
         $bukuList = Buku::where('stok_tersedia', '>', 0)->orderBy('judul')->get();
-        $allBukuList = Buku::orderBy('judul')->get(); // Untuk dropdown modal edit (agar buku terpilih tetap muncul)
+        $allBukuList = Buku::orderBy('judul')->get();
 
-        return view('peminjaman.index', compact('peminjaman', 'stats', 'anggotaList', 'bukuList', 'allBukuList'));
+        return view('peminjaman.index', compact(
+            'peminjaman',
+            'stats',
+            'anggotaList',
+            'allAnggotaList',
+            'bukuList',
+            'allBukuList'
+        ));
     }
 
-    // Menambahkan transaksi peminjaman baru (Insert)
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -84,12 +80,10 @@ class PeminjamanController extends Controller
 
         $buku = Buku::findOrFail($validated['id_buku']);
 
-        // Cek ketersediaan stok fisik buku
         if ($buku->stok_tersedia <= 0) {
             return redirect()->back()->with('error', 'Stok buku "' . $buku->judul . '" sedang habis! Tidak dapat meminjam.');
         }
 
-        // Tentukan tanggal jatuh tempo
         $tanggalPinjam = $validated['tanggal_pinjam'];
         if (!empty($validated['tanggal_jatuh_tempo'])) {
             $tanggalJatuhTempo = $validated['tanggal_jatuh_tempo'];
@@ -98,10 +92,9 @@ class PeminjamanController extends Controller
             $tanggalJatuhTempo = date('Y-m-d', strtotime($tanggalPinjam . " +{$durasi} days"));
         }
 
-        // Generate kode transaksi peminjaman otomatis
-        $kodeTransaksi = 'TRX-PJ-' . date('Ymd') . '-' . str_pad((Peminjaman::count() + 1), 3, '0', STR_PAD_LEFT);
+        $nextNumber = (Peminjaman::max('id_peminjaman') ?? 0) + 1;
+        $kodeTransaksi = 'TRX-PJ-' . date('Ymd') . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
-        // Simpan data transaksi peminjaman
         Peminjaman::create([
             'kode_transaksi' => $kodeTransaksi,
             'id_anggota' => $validated['id_anggota'],
@@ -112,25 +105,12 @@ class PeminjamanController extends Controller
             'catatan' => $validated['catatan'] ?? null,
         ]);
 
-        // Kurangi stok buku yang tersedia sebanyak 1
         $buku->decrement('stok_tersedia', 1);
 
-        return redirect()->route('peminjaman.index')->with('success', 'Transaksi peminjaman (' . $kodeTransaksi . ') berhasil dicatat! Data langsung tersinkron ke Modul Pengembalian & Denda.');
+        return redirect()->route('peminjaman.index')
+            ->with('success', "Transaksi peminjaman ({$kodeTransaksi}) berhasil dicatat dan tersinkron ke Modul Pengembalian!");
     }
 
-    // Mengambil detail transaksi peminjaman
-    public function show($id)
-    {
-        $peminjaman = Peminjaman::with(['anggota', 'buku', 'pengembalian'])->findOrFail($id);
-
-        return response()->json([
-            'success' => true,
-            'data' => $peminjaman
-        ]);
-    }
-
-    // Mengedit transaksi peminjaman (Update Informasi: Peminjam, Buku, Waktu Pinjam, Jatuh Tempo, Catatan)
-    // Sesuai aturan: Approve pengembalian & denda TIDAK BISA dilakukan di sini (hanya di modul pengembalian)
     public function update(Request $request, $id)
     {
         $peminjaman = Peminjaman::findOrFail($id);
@@ -143,22 +123,18 @@ class PeminjamanController extends Controller
             'catatan' => 'nullable|string',
         ]);
 
-        // Jika buku yang dipinjam diganti
         if ($peminjaman->id_buku != $validated['id_buku']) {
             $bukuBaru = Buku::findOrFail($validated['id_buku']);
 
-            // Jika masih berstatus dipinjam, cek ketersediaan stok buku baru
             if ($peminjaman->status_peminjaman === 'Dipinjam') {
                 if ($bukuBaru->stok_tersedia <= 0) {
                     return redirect()->back()->with('error', 'Stok buku baru "' . $bukuBaru->judul . '" sedang kosong!');
                 }
-                // Kembalikan stok buku lama (+1) dan kurangi stok buku baru (-1)
                 Buku::where('id_buku', $peminjaman->id_buku)->increment('stok_tersedia', 1);
                 $bukuBaru->decrement('stok_tersedia', 1);
             }
         }
 
-        // Update data peminjaman (TANPA mengubah status pengembalian & denda)
         $peminjaman->update([
             'id_anggota' => $validated['id_anggota'],
             'id_buku' => $validated['id_buku'],
@@ -167,56 +143,24 @@ class PeminjamanController extends Controller
             'catatan' => $validated['catatan'] ?? null,
         ]);
 
-        return redirect()->route('peminjaman.index')->with('success', 'Transaksi peminjaman (' . $peminjaman->kode_transaksi . ') berhasil diperbarui! Perubahan data otomatis tersinkron ke Modul Pengembalian.');
+        return redirect()->route('peminjaman.index')
+            ->with('success', "Transaksi peminjaman ({$peminjaman->kode_transaksi}) berhasil diperbarui dan tersinkron ke Modul Pengembalian!");
     }
 
-    // Melakukan perpanjangan durasi pinjam / update tanggal jatuh tempo (Shortcut Update)
-    public function perpanjang(Request $request, $id)
-    {
-        $peminjaman = Peminjaman::findOrFail($id);
-
-        if ($peminjaman->status_peminjaman !== 'Dipinjam') {
-            return redirect()->back()->with('error', 'Hanya peminjaman berstatus "Dipinjam" yang dapat diperpanjang!');
-        }
-
-        $request->validate([
-            'tambah_hari' => 'nullable|integer|min:1|max:14',
-            'tanggal_baru' => 'nullable|date',
-            'catatan' => 'nullable|string',
-        ]);
-
-        if ($request->filled('tanggal_baru')) {
-            $peminjaman->tanggal_jatuh_tempo = $request->tanggal_baru;
-        } else {
-            $tambah = $request->tambah_hari ?? 7;
-            $peminjaman->tanggal_jatuh_tempo = date('Y-m-d', strtotime($peminjaman->tanggal_jatuh_tempo . " +{$tambah} days"));
-        }
-
-        if ($request->filled('catatan')) {
-            $peminjaman->catatan = ($peminjaman->catatan ? $peminjaman->catatan . " | " : "") . "[Perpanjangan]: " . $request->catatan;
-        }
-
-        $peminjaman->save();
-
-        return redirect()->route('peminjaman.index')->with('success', 'Durasi peminjaman (' . $peminjaman->kode_transaksi . ') berhasil diperpanjang hingga ' . date('d M Y', strtotime($peminjaman->tanggal_jatuh_tempo)) . '!');
-    }
-
-    // Membatalkan atau menghapus transaksi peminjaman jika salah input (Delete)
-    public function destroy(Request $request, $id)
+    public function destroy($id)
     {
         $peminjaman = Peminjaman::findOrFail($id);
         $kode = $peminjaman->kode_transaksi;
 
-        // Jika transaksi masih berstatus "Dipinjam", kembalikan stok buku
         if ($peminjaman->status_peminjaman === 'Dipinjam') {
             Buku::where('id_buku', $peminjaman->id_buku)->increment('stok_tersedia', 1);
         }
 
-        // Hapus juga catatan denda pengembalian jika ada, agar data kedua modul sinkron
         PengembalianDenda::where('id_peminjaman', $peminjaman->id_peminjaman)->delete();
 
         $peminjaman->delete();
 
-        return redirect()->route('peminjaman.index')->with('success', "Transaksi peminjaman '{$kode}' berhasil dihapus dari kedua modul!");
+        return redirect()->route('peminjaman.index')
+            ->with('success', "Transaksi peminjaman '{$kode}' berhasil dihapus dari kedua modul!");
     }
 }

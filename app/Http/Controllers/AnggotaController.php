@@ -5,20 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Anggota;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AnggotaController extends Controller
 {
-    /**
-     * Modul 2: Manajemen Anggota Perpustakaan
-     * Kontributor: Budi Yanto
-     */
-
-    // Menampilkan daftar anggota perpustakaan
     public function index(Request $request)
     {
         $query = Anggota::query();
 
-        // Fitur Pencarian (Nama, Nomor Anggota, NIM/NIDN, Email, Prodi)
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -30,20 +24,16 @@ class AnggotaController extends Controller
             });
         }
 
-        // Filter berdasarkan jenis anggota (Mahasiswa/Dosen/Staff)
         if ($request->filled('jenis_anggota')) {
             $query->where('jenis_anggota', $request->jenis_anggota);
         }
 
-        // Filter berdasarkan status keaktifan (Aktif/Nonaktif/Lulus)
         if ($request->filled('status_aktif')) {
             $query->where('status_aktif', $request->status_aktif);
         }
 
-        // Urutkan dari data anggota terbaru
         $anggota = $query->orderBy('id_anggota', 'desc')->get();
 
-        // Hitung statistik ringkas untuk kartu atas
         $stats = [
             'total_anggota' => Anggota::count(),
             'total_aktif' => Anggota::where('status_aktif', 'Aktif')->count(),
@@ -54,52 +44,47 @@ class AnggotaController extends Controller
         return view('anggota.index', compact('anggota', 'stats'));
     }
 
-    // Menyimpan data anggota baru ke database (Insert)
     public function store(Request $request)
     {
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'jenis_anggota' => 'required|string|max:30',
-            'nim_nidn' => 'nullable|string|max:30',
+            'nim_nidn' => 'nullable|string|max:30|unique:anggota,nim_nidn',
             'program_studi' => 'nullable|string|max:100',
             'email' => 'nullable|email|max:100',
             'nomor_telepon' => 'nullable|string|max:20',
             'alamat' => 'nullable|string',
             'status_aktif' => 'nullable|string|max:30',
+        ], [
+            'nim_nidn.unique' => 'NIM / NIDN ini sudah terdaftar sebagai anggota.',
         ]);
 
-        // Buat nomor anggota otomatis jika tidak diisi manual
-        $prefix = ($request->jenis_anggota === 'Dosen') ? 'DSN' : 'MHS';
-        $nomorOtomatis = $prefix . '-' . date('Y') . '-' . str_pad((Anggota::count() + 1), 3, '0', STR_PAD_LEFT);
-        $validated['nomor_anggota'] = $request->filled('nomor_anggota') ? $request->nomor_anggota : $nomorOtomatis;
+        $prefix = ($request->jenis_anggota === 'Dosen') ? 'DSN' : (($request->jenis_anggota === 'Staff') ? 'STF' : 'MHS');
+        $nextNumber = (Anggota::max('id_anggota') ?? 0) + 1;
+        $nomorFallback = $prefix . '-' . date('Y') . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+        $validated['nomor_anggota'] = !empty($validated['nim_nidn']) ? $validated['nim_nidn'] : $nomorFallback;
         $validated['status_aktif'] = $request->status_aktif ?? 'Aktif';
         $validated['tanggal_bergabung'] = date('Y-m-d');
 
-        $anggota = Anggota::create($validated);
-
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Anggota baru berhasil didaftarkan!',
-                'data' => $anggota
-            ]);
+        if (Schema::hasColumn('anggota', 'nomor_induk')) {
+            $validated['nomor_induk'] = substr($validated['nim_nidn'] ?: $validated['nomor_anggota'], 0, 20);
+        }
+        if (Schema::hasColumn('anggota', 'nama')) {
+            $validated['nama'] = $validated['nama_lengkap'];
+        }
+        if (Schema::hasColumn('anggota', 'role')) {
+            $validated['role'] = ($validated['jenis_anggota'] === 'Staff') ? 'Petugas' : $validated['jenis_anggota'];
+        }
+        if (Schema::hasColumn('anggota', 'kontak')) {
+            $validated['kontak'] = substr($validated['nomor_telepon'] ?? '', 0, 15);
         }
 
-        return redirect()->route('anggota.index')->with('success', 'Data anggota "' . $anggota->nama_lengkap . '" berhasil didaftarkan!');
+        $anggota = Anggota::create($validated);
+
+        return redirect()->route('anggota.index')
+            ->with('success', 'Data anggota "' . $anggota->nama_lengkap . '" berhasil didaftarkan!');
     }
 
-    // Mengambil detail 1 anggota (Read Detail)
-    public function show($id)
-    {
-        $anggota = Anggota::with('peminjaman.buku')->findOrFail($id);
-
-        return response()->json([
-            'success' => true,
-            'data' => $anggota
-        ]);
-    }
-
-    // Mengupdate data profil anggota (Update: no HP, Email, status, dll)
     public function update(Request $request, $id)
     {
         $anggota = Anggota::findOrFail($id);
@@ -107,56 +92,57 @@ class AnggotaController extends Controller
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:100',
             'jenis_anggota' => 'required|string|max:30',
-            'nim_nidn' => 'nullable|string|max:30',
+            'nim_nidn' => 'nullable|string|max:30|unique:anggota,nim_nidn,' . $id . ',id_anggota',
             'program_studi' => 'nullable|string|max:100',
             'email' => 'nullable|email|max:100',
             'nomor_telepon' => 'nullable|string|max:20',
             'alamat' => 'nullable|string',
             'status_aktif' => 'required|string|max:30',
+        ], [
+            'nim_nidn.unique' => 'NIM / NIDN ini sudah digunakan oleh anggota lain.',
         ]);
+
+        if (!empty($validated['nim_nidn'])) {
+            $validated['nomor_anggota'] = $validated['nim_nidn'];
+        }
+
+        if (Schema::hasColumn('anggota', 'nomor_induk')) {
+            $validated['nomor_induk'] = substr($validated['nim_nidn'] ?: $anggota->nomor_anggota, 0, 20);
+        }
+        if (Schema::hasColumn('anggota', 'nama')) {
+            $validated['nama'] = $validated['nama_lengkap'];
+        }
+        if (Schema::hasColumn('anggota', 'role')) {
+            $validated['role'] = ($validated['jenis_anggota'] === 'Staff') ? 'Petugas' : $validated['jenis_anggota'];
+        }
+        if (Schema::hasColumn('anggota', 'kontak')) {
+            $validated['kontak'] = substr($validated['nomor_telepon'] ?? '', 0, 15);
+        }
 
         $anggota->update($validated);
 
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Data anggota berhasil diperbarui!',
-                'data' => $anggota
-            ]);
-        }
-
-        return redirect()->route('anggota.index')->with('success', 'Data anggota "' . $anggota->nama_lengkap . '" berhasil diperbarui!');
+        return redirect()->route('anggota.index')
+            ->with('success', 'Data anggota "' . $anggota->nama_lengkap . '" berhasil diperbarui!');
     }
 
-    // Menghapus data anggota atau menonaktifkan yang sudah lulus/keluar (Delete)
-    public function destroy(Request $request, $id)
+    public function destroy($id)
     {
         $anggota = Anggota::findOrFail($id);
 
-        // Cek apakah anggota sedang meminjam buku yang belum dikembalikan
         $pinjamAktif = DB::table('peminjaman')
             ->where('id_anggota', $id)
             ->where('status_peminjaman', 'Dipinjam')
             ->exists();
 
         if ($pinjamAktif) {
-            $msg = 'Anggota tidak dapat dihapus karena masih memiliki tanggungan peminjaman buku yang sedang aktif!';
-            if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
-            }
-            return redirect()->back()->with('error', $msg);
+            return redirect()->back()
+                ->with('error', 'Anggota tidak dapat dihapus karena masih memiliki peminjaman buku yang sedang aktif!');
         }
 
         $nama = $anggota->nama_lengkap;
         $anggota->delete();
 
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => "Data anggota '{$nama}' berhasil dihapus dari sistem."
-            ]);
-        }
-
-        return redirect()->route('anggota.index')->with('success', "Data anggota '{$nama}' berhasil dihapus dari sistem!");
+        return redirect()->route('anggota.index')
+            ->with('success', "Data anggota '{$nama}' berhasil dihapus dari sistem!");
     }
 }

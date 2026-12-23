@@ -9,7 +9,6 @@ class Rak extends Model
 {
     use HasFactory;
 
-    // Modul CRUD Rak Buku Perpustakaan
     protected $table = 'rak_buku';
     protected $primaryKey = 'id_rak';
     public $timestamps = false;
@@ -22,13 +21,8 @@ class Rak extends Model
         'keterangan',
     ];
 
-    /**
-     * Hitung perkiraan buku yang diletakkan pada rak ini
-     */
-    public function getJumlahBukuAttribute()
+    public function buku()
     {
-        return Buku::where('kategori_rak', 'like', "%{$this->kode_rak}%")
-            ->orWhere('kategori_rak', 'like', "%{$this->nama_rak}%")
-            ->count();
+        return $this->hasMany(Buku::class, 'id_rak', 'id_rak');
     }
 }

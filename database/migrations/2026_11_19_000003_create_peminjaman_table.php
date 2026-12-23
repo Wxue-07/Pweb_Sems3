@@ -6,10 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * Modul 3: Transaksi Peminjaman Buku (Jeovanna)
-     */
     public function up(): void
     {
         if (!Schema::hasTable('peminjaman')) {
@@ -21,19 +17,15 @@ return new class extends Migration
                 $table->date('tanggal_pinjam');
                 $table->date('tanggal_jatuh_tempo');
                 $table->date('tanggal_kembali')->nullable();
-                $table->string('status_peminjaman', 30)->default('Dipinjam'); // Dipinjam, Selesai, Terlambat
+                $table->string('status_peminjaman', 30)->default('Dipinjam');
                 $table->text('catatan')->nullable();
 
-                // Foreign Keys
                 $table->foreign('id_anggota')->references('id_anggota')->on('anggota')->onDelete('cascade');
                 $table->foreign('id_buku')->references('id_buku')->on('buku')->onDelete('cascade');
             });
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('peminjaman');

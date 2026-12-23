@@ -18,18 +18,22 @@ class Buku extends Model
         'judul',
         'penulis',
         'penerbit',
+        'id_rak',
         'kategori_rak',
         'sinopsis',
         'stok_tersedia',
     ];
 
-    // Relasi ke riwayat peminjaman
+    public function rak()
+    {
+        return $this->belongsTo(Rak::class, 'id_rak', 'id_rak');
+    }
+
     public function peminjaman()
     {
         return $this->hasMany(Peminjaman::class, 'id_buku', 'id_buku');
     }
 
-    // Relasi ke transaksi pengadaan buku
     public function pengadaan()
     {
         return $this->hasMany(Pengadaan::class, 'id_buku', 'id_buku');

@@ -1,6 +1,5 @@
-<!-- Sidebar (Warna Coklat Kayu: #79583F) -->
 <aside class="sidebar" id="sidebar">
-    <!-- Brand Header -->
+
     <div class="sidebar-brand">
         <div class="brand-icon">
             <i class="bi bi-book-half"></i>
@@ -11,7 +10,6 @@
         </div>
     </div>
 
-    <!-- User Profile Badge -->
     <div class="user-profile-badge">
         <div class="user-avatar">
             <i class="bi bi-person-circle"></i>
@@ -24,9 +22,8 @@
 
     <div class="sidebar-section-title">Menu Utama</div>
 
-    <!-- Navigation Menu (Hanya Menampilkan Nama Modul) -->
     <ul class="sidebar-nav">
-        <!-- 1. Katalog Buku -->
+
         <li>
             <a href="{{ route('katalog.buku') }}" class="nav-link {{ request()->is('katalog*') || (request()->is('buku*') && !request()->is('rak*')) ? 'active' : '' }}">
                 <i class="bi bi-journal-bookmark-fill"></i>
@@ -39,7 +36,6 @@
             </a>
         </li>
 
-        <!-- 2. Manajemen Rak Buku -->
         <li>
             <a href="{{ route('rak.index') }}" class="nav-link {{ request()->is('rak*') ? 'active' : '' }}">
                 <i class="bi bi-bookshelf"></i>
@@ -52,7 +48,6 @@
             </a>
         </li>
 
-        <!-- 3. Data Anggota -->
         <li>
             <a href="{{ route('anggota.index') }}" class="nav-link {{ request()->is('anggota*') ? 'active' : '' }}">
                 <i class="bi bi-people-fill"></i>
@@ -65,7 +60,6 @@
             </a>
         </li>
 
-        <!-- 4. Peminjaman Buku -->
         <li>
             <a href="{{ route('peminjaman.index') }}" class="nav-link {{ request()->is('peminjaman*') ? 'active' : '' }}">
                 <i class="bi bi-arrow-left-right"></i>
@@ -78,7 +72,6 @@
             </a>
         </li>
 
-        <!-- 5. Pengembalian Buku & Denda -->
         <li>
             <a href="{{ route('pengembalian.index') }}" class="nav-link {{ request()->is('pengembalian*') ? 'active' : '' }}">
                 <i class="bi bi-cash-coin"></i>
@@ -91,7 +84,6 @@
             </a>
         </li>
 
-        <!-- 6. Pengadaan Buku Baru -->
         <li>
             <a href="{{ route('pengadaan.index') }}" class="nav-link {{ request()->is('pengadaan*') || request()->is('supplier*') ? 'active' : '' }}">
                 <i class="bi bi-box-seam-fill"></i>
@@ -105,7 +97,6 @@
         </li>
     </ul>
 
-    <!-- Status Autentikasi / Tombol Keluar / Masuk -->
     <div style="padding: 10px 14px; margin: 8px 12px 10px 12px; background: rgba(0, 0, 0, 0.2); border-radius: 10px; border: 1px solid rgba(233, 223, 211, 0.18);">
         @auth
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
@@ -134,7 +125,6 @@
         @endauth
     </div>
 
-    <!-- Sidebar Footer -->
     <div class="sidebar-footer">
         <p><i class="bi bi-database-check"></i> Kelompok: <strong>PPRI</strong></p>
         <p style="margin-top: 3px; font-size: 10px; opacity: 0.85;">PROJECT PWEB SEMS3</p>

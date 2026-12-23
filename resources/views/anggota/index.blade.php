@@ -6,25 +6,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Data Anggota - Sistem Perpustakaan Kampus</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Tema Warna Coklat Putih Perpustakaan PPRI -->
     <link rel="stylesheet" href="{{ asset('css/style-perpustakaan.css') }}">
 </head>
 <body>
 
-    <!-- Sidebar Komponen Bersama -->
     @include('partials.sidebar')
 
-    <!-- Main Content Wrapper -->
     <div class="main-wrapper">
-        <!-- Top Navbar -->
+
         <header class="top-navbar">
             <div class="top-left">
                 <button class="toggle-btn" id="sidebarToggle" aria-label="Toggle menu">
@@ -47,15 +42,13 @@
             </div>
         </header>
 
-        <!-- Main Content Area -->
         <main class="content-area">
-            <!-- Header Judul Modul -->
+
             <div class="page-header">
                 <h1>Data Anggota</h1>
                 <p>Kelola data pendaftaran mahasiswa dan dosen perpustakaan kampus, pembaruan informasi kontak, status keanggotaan, serta riwayat anggota secara terstruktur.</p>
             </div>
 
-            <!-- Pesan Notifikasi Sukses / Gagal -->
             @if(session('success'))
                 <div class="alert-box" id="flashAlert">
                     <div class="alert-content">
@@ -90,7 +83,6 @@
                 </div>
             @endif
 
-            <!-- 4 Kartu Statistik Anggota -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-info">
@@ -133,17 +125,15 @@
                 </div>
             </div>
 
-            <!-- Form Pencarian & Filter Anggota -->
             <div class="filter-card">
                 <form action="{{ route('anggota.index') }}" method="GET" class="filter-form">
                     <div class="search-input-group">
                         <i class="bi bi-search"></i>
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Cari nama anggota, nomor anggota, NIM/NIDN, email, atau program studi..." 
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Cari nama anggota, nomor anggota, NIM/NIDN, email, atau program studi..."
                                value="{{ request('search') }}">
                     </div>
 
-                    <!-- Filter Jenis Anggota -->
                     <select name="jenis_anggota" class="form-select" onchange="this.form.submit()">
                         <option value="">-- Semua Jenis Anggota --</option>
                         <option value="Mahasiswa" {{ request('jenis_anggota') == 'Mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
@@ -151,7 +141,6 @@
                         <option value="Staff" {{ request('jenis_anggota') == 'Staff' ? 'selected' : '' }}>Staff</option>
                     </select>
 
-                    <!-- Filter Status Aktif -->
                     <select name="status_aktif" class="form-select" onchange="this.form.submit()">
                         <option value="">-- Semua Status --</option>
                         <option value="Aktif" {{ request('status_aktif') == 'Aktif' ? 'selected' : '' }}>Aktif</option>
@@ -171,7 +160,6 @@
                 </form>
             </div>
 
-            <!-- Tabel Data Anggota Perpustakaan -->
             <div class="table-card">
                 <div class="table-header-box">
                     <h3>
@@ -244,19 +232,19 @@
                                     </td>
                                     <td style="text-align: center;">
                                         <div class="action-group" style="justify-content: center;">
-                                            <!-- Tombol Detail -->
+
                                             <button type="button" class="btn-action view" title="Lihat Profil Anggota"
                                                     onclick="viewAnggotaDetail({{ json_encode($item) }})">
                                                 <i class="bi bi-eye"></i>
                                             </button>
-                                            <!-- Tombol Edit -->
+
                                             <button type="button" class="btn-action edit" title="Edit Data Anggota"
                                                     onclick="editAnggotaModal({{ json_encode($item) }})">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
-                                            <!-- Tombol Hapus -->
+
                                             <button type="button" class="btn-action delete" title="Hapus Anggota"
-                                                    onclick="confirmDeleteAnggota({{ $item->id_anggota }}, '{{ addslashes($item->nama_lengkap) }}')">
+                                                    onclick="confirmDeleteAnggota({{ $item->id_anggota }}, {{ json_encode($item->nama_lengkap) }})">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
                                         </div>
@@ -280,7 +268,6 @@
         </main>
     </div>
 
-    <!-- MODAL 1: Tambah Anggota Baru (Insert) -->
     <div class="modal-overlay" id="modalAddAnggota">
         <div class="modal-card">
             <div class="modal-header">
@@ -349,7 +336,6 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Edit Anggota (Update) -->
     <div class="modal-overlay" id="modalEditAnggota">
         <div class="modal-card">
             <div class="modal-header">
@@ -419,7 +405,6 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Detail Anggota (Read Detail) -->
     <div class="modal-overlay" id="modalDetailAnggota">
         <div class="modal-card">
             <div class="modal-header">
@@ -473,7 +458,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Konfirmasi Hapus Anggota (Delete) -->
     <div class="modal-overlay" id="modalDeleteAnggota">
         <div class="modal-card" style="max-width: 440px;">
             <div class="modal-header">
@@ -503,60 +487,39 @@
         </div>
     </div>
 
-    <!-- Javascript Sederhana untuk Modal & Sidebar -->
+    <script src="{{ asset('js/perpustakaan.js') }}"></script>
     <script>
-        // Buka Modal
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
 
-        // Tutup Modal
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-
-        // Tampilkan Detail Anggota
         function viewAnggotaDetail(data) {
             document.getElementById('detail_nama').innerText = data.nama_lengkap;
             document.getElementById('detail_nomor_badge').innerText = data.nomor_anggota;
-            document.getElementById('detail_jenis').innerText = data.jenis_anggota;
+            document.getElementById('detail_jenis').innerText = data.jenis_anggota || 'Mahasiswa';
             document.getElementById('detail_nim').innerText = data.nim_nidn || '-';
             document.getElementById('detail_prodi').innerText = data.program_studi || '-';
             document.getElementById('detail_email').innerText = data.email || '-';
             document.getElementById('detail_telepon').innerText = data.nomor_telepon || '-';
-            document.getElementById('detail_status').innerText = data.status_aktif;
+            document.getElementById('detail_status').innerText = data.status_aktif || 'Aktif';
             document.getElementById('detail_alamat').innerText = data.alamat || 'Alamat belum ditambahkan.';
             openModal('modalDetailAnggota');
         }
 
-        // Form Edit Anggota
         function editAnggotaModal(data) {
-            document.getElementById('formEditAnggota').action = '/anggota/' + data.id_anggota;
+            document.getElementById('formEditAnggota').action = '{{ url('/anggota') }}/' + data.id_anggota;
             document.getElementById('edit_nama').value = data.nama_lengkap;
-            document.getElementById('edit_jenis').value = data.jenis_anggota;
+            document.getElementById('edit_jenis').value = data.jenis_anggota || 'Mahasiswa';
             document.getElementById('edit_nim').value = data.nim_nidn || '';
             document.getElementById('edit_prodi').value = data.program_studi || '';
             document.getElementById('edit_email').value = data.email || '';
             document.getElementById('edit_telepon').value = data.nomor_telepon || '';
-            document.getElementById('edit_status').value = data.status_aktif;
+            document.getElementById('edit_status').value = data.status_aktif || 'Aktif';
             document.getElementById('edit_alamat').value = data.alamat || '';
             openModal('modalEditAnggota');
         }
 
-        // Konfirmasi Hapus Anggota
         function confirmDeleteAnggota(id, nama) {
-            document.getElementById('formDeleteAnggota').action = '/anggota/' + id;
+            document.getElementById('formDeleteAnggota').action = '{{ url('/anggota') }}/' + id;
             document.getElementById('deleteAnggotaNama').innerText = nama;
             openModal('modalDeleteAnggota');
-        }
-
-        // Responsive sidebar toggle di HP
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('mobile-open');
-            });
         }
     </script>
 </body>

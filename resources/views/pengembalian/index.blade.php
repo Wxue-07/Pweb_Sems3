@@ -6,25 +6,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pengembalian Buku & Denda - Sistem Perpustakaan Kampus</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Tema Warna Coklat Putih Perpustakaan PPRI -->
     <link rel="stylesheet" href="{{ asset('css/style-perpustakaan.css') }}">
 </head>
 <body>
 
-    <!-- Sidebar Komponen Bersama -->
     @include('partials.sidebar')
 
-    <!-- Main Content Wrapper -->
     <div class="main-wrapper">
-        <!-- Top Navbar -->
+
         <header class="top-navbar">
             <div class="top-left">
                 <button class="toggle-btn" id="sidebarToggle" aria-label="Toggle menu">
@@ -47,15 +42,13 @@
             </div>
         </header>
 
-        <!-- Main Content Area -->
         <main class="content-area">
-            <!-- Header Judul Modul -->
+
             <div class="page-header">
                 <h1>Pengembalian Buku & Denda</h1>
-                <p>Pusat persetujuan (Approve) pengembalian buku dan kalkulasi denda perpustakaan. Seluruh data transaksi dari Modul Peminjaman tersinkron otomatis di sini.</p>
+                <p>Kelola pengembalian buku, perhitungan denda keterlambatan dan kerusakan, serta status pembayaran denda.</p>
             </div>
 
-            <!-- Pesan Notifikasi Sukses / Gagal -->
             @if(session('success'))
                 <div class="alert-box" id="flashAlert">
                     <div class="alert-content">
@@ -90,7 +83,6 @@
                 </div>
             @endif
 
-            <!-- 4 Kartu Statistik Pengembalian & Denda -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-info">
@@ -137,17 +129,15 @@
                 </div>
             </div>
 
-            <!-- Form Filter Status Transaksi & Pembayaran Denda -->
             <div class="filter-card">
                 <form action="{{ route('pengembalian.index') }}" method="GET" class="filter-form">
                     <div class="search-input-group">
                         <i class="bi bi-search"></i>
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Cari kode transaksi, kode kembali, nama anggota, atau judul buku..." 
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Cari kode transaksi, kode kembali, nama anggota, atau judul buku..."
                                value="{{ request('search') }}">
                     </div>
 
-                    <!-- Filter Status -->
                     <select name="status" class="form-select" onchange="this.form.submit()">
                         <option value="">-- Semua Status Transaksi --</option>
                         <option value="Dipinjam" {{ request('status') == 'Dipinjam' ? 'selected' : '' }}>Menunggu Pengembalian (Dipinjam)</option>
@@ -169,14 +159,13 @@
                 </form>
             </div>
 
-            <!-- Tabel Riwayat Pengembalian & Denda (Sinkron dengan Peminjaman) -->
             <div class="table-card">
                 <div class="table-header-box">
                     <h3>
                         <i class="bi bi-journal-arrow-down"></i>
                         Daftar Transaksi Peminjaman, Pengembalian & Denda
                     </h3>
-                    <span class="table-badge-count">{{ count($transaksiList) }} Transaksi Tersinkron</span>
+                    <span class="table-badge-count">{{ count($transaksiList) }} Transaksi</span>
                 </div>
 
                 <div class="table-responsive">
@@ -264,7 +253,7 @@
                                                 Rp {{ number_format($item->pengembalian->total_denda, 0, ',', '.') }}
                                             </div>
                                             <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
-                                                Kondisi: <strong>{{ $item->pengembalian->kondisi_buku }}</strong> 
+                                                Kondisi: <strong>{{ $item->pengembalian->kondisi_buku }}</strong>
                                                 @if($item->pengembalian->keterlambatan_hari > 0)
                                                     &bull; Telat {{ $item->pengembalian->keterlambatan_hari }} hari
                                                 @endif
@@ -296,15 +285,15 @@
                                     <td style="text-align: center;">
                                         <div class="action-group" style="justify-content: center;">
                                             @if(!$isKembali)
-                                                <!-- Tombol APPROVE PENGEMBALIAN BUKU & DENDA (Hanya bisa dilakukan di modul ini) -->
-                                                <button type="button" class="btn-action edit" 
-                                                        style="background: var(--btn-primary); color: #FFFDF9; width: auto; padding: 5px 12px; gap: 5px; font-weight: 700;" 
+
+                                                <button type="button" class="btn-action edit"
+                                                        style="background: var(--btn-primary); color: #FFFDF9; width: auto; padding: 5px 12px; gap: 5px; font-weight: 700;"
                                                         title="Approve Pengembalian Buku & Hitung Denda"
                                                         onclick="approvePinjamModal({{ json_encode($item) }})">
                                                     <i class="bi bi-check2-circle"></i> Approve
                                                 </button>
                                             @else
-                                                <!-- Jika Ada Denda Yang Belum Lunas -->
+
                                                 @if($item->pengembalian && $item->pengembalian->status_pembayaran === 'Belum Lunas')
                                                     <button type="button" class="btn-action edit" title="Lunasi Denda Anggota"
                                                             onclick="bayarDendaModal({{ json_encode($item->pengembalian) }})">
@@ -312,14 +301,12 @@
                                                     </button>
                                                 @endif
 
-                                                <!-- Tombol Batalkan / Reset Persetujuan Pengembalian (Sync balik ke status 'Dipinjam') -->
                                                 <button type="button" class="btn-action delete" title="Batalkan Persetujuan Pengembalian (Kembalikan ke Dipinjam)"
-                                                        onclick="confirmBatalPengembalian({{ $item->id_peminjaman }}, '{{ $item->kode_transaksi }}')">
+                                                        onclick="confirmBatalPengembalian({{ $item->id_peminjaman }}, {{ json_encode($item->kode_transaksi) }})">
                                                     <i class="bi bi-arrow-counterclockwise"></i>
                                                 </button>
                                             @endif
 
-                                            <!-- Tombol Detail -->
                                             <button type="button" class="btn-action view" title="Lihat Detail Transaksi & Denda"
                                                     onclick="viewPengembalianDetail({{ json_encode($item) }})">
                                                 <i class="bi bi-eye"></i>
@@ -345,7 +332,6 @@
         </main>
     </div>
 
-    <!-- MODAL 1: Catat & Approve Pengembalian Buku (Insert / Approve) -->
     <div class="modal-overlay" id="modalAddPengembalian">
         <div class="modal-card">
             <div class="modal-header">
@@ -360,7 +346,7 @@
                         <select name="id_peminjaman" id="select_pinjam" class="form-select" required onchange="updateKalkulasiPreview()">
                             <option value="">-- Pilih Transaksi Peminjaman Aktif --</option>
                             @foreach($peminjamanAktif as $pj)
-                                <option value="{{ $pj->id_peminjaman }}" 
+                                <option value="{{ $pj->id_peminjaman }}"
                                         data-tempo="{{ $pj->tanggal_jatuh_tempo }}"
                                         data-buku="{{ $pj->buku->judul ?? '-' }}"
                                         data-anggota="{{ $pj->anggota->nama_lengkap ?? '-' }}">
@@ -386,7 +372,6 @@
                         </div>
                     </div>
 
-                    <!-- Kotak Preview Kalkulasi Otomatis Denda -->
                     <div style="background: #F8F4EE; padding: 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--border-beige);">
                         <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
                             <i class="bi bi-calculator"></i> Kalkulasi Denda Otomatis Sistem:
@@ -425,7 +410,6 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Lunasi Denda (Update) -->
     <div class="modal-overlay" id="modalBayarDenda">
         <div class="modal-card" style="max-width: 460px;">
             <div class="modal-header">
@@ -456,7 +440,6 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Detail Pengembalian (Read Detail) -->
     <div class="modal-overlay" id="modalDetailPengembalian">
         <div class="modal-card">
             <div class="modal-header">
@@ -515,7 +498,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Batalkan Persetujuan Pengembalian (Delete / Reset) -->
     <div class="modal-overlay" id="modalDeletePengembalian">
         <div class="modal-card" style="max-width: 440px;">
             <div class="modal-header">
@@ -545,21 +527,12 @@
         </div>
     </div>
 
-    <!-- Javascript Kalkulasi Realtime & Modal -->
+    <script src="{{ asset('js/perpustakaan.js') }}"></script>
     <script>
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-
-        // Buka Modal Approve Pengembalian khusus dari baris transaksi
         function approvePinjamModal(data) {
             const selectPinjam = document.getElementById('select_pinjam');
-            
-            // Cek apakah opsi sudah ada di select, jika belum tambahkan opsi transaksi ini
+
             let found = false;
             for (let i = 0; i < selectPinjam.options.length; i++) {
                 if (selectPinjam.options[i].value == data.id_peminjaman) {
@@ -579,13 +552,18 @@
                 selectPinjam.value = data.id_peminjaman;
             }
 
-            document.getElementById('kembali_tgl').value = new Date().toISOString().split('T')[0];
+            const now = new Date();
+            const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            document.getElementById('kembali_tgl').value = today;
             document.getElementById('kembali_kondisi').value = 'Baik';
+            document.getElementById('kembali_catatan').value = '';
+            const cbLunas = document.querySelector('#modalAddPengembalian input[name="status_bayar_langsung"]');
+            if (cbLunas) cbLunas.checked = false;
+
             updateKalkulasiPreview();
             openModal('modalAddPengembalian');
         }
 
-        // Kalkulasi Otomatis Preview Denda di Modal Tambah
         function updateKalkulasiPreview() {
             const selectPinjam = document.getElementById('select_pinjam');
             const selectedOpt = selectPinjam.options[selectPinjam.selectedIndex];
@@ -599,13 +577,13 @@
                 return;
             }
 
-            const jatuhTempo = new Date(selectedOpt.dataset.tempo);
-            const kembali = new Date(tglKembaliVal);
-            
+            const jatuhTempo = new Date(selectedOpt.dataset.tempo.substring(0, 10) + 'T00:00:00');
+            const kembali = new Date(tglKembaliVal.substring(0, 10) + 'T00:00:00');
+
             let hariTelat = 0;
             let dendaTelat = 0;
             if (kembali > jatuhTempo) {
-                const diffTime = Math.abs(kembali - jatuhTempo);
+                const diffTime = kembali - jatuhTempo;
                 hariTelat = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
                 dendaTelat = hariTelat * 1000;
             }
@@ -622,15 +600,13 @@
             document.getElementById('prev_total').innerText = 'Rp ' + total.toLocaleString('id-ID');
         }
 
-        // Buka Modal Pelunasan Denda
         function bayarDendaModal(data) {
-            document.getElementById('formBayarDenda').action = '/pengembalian/' + data.id_pengembalian + '/bayar-denda';
+            document.getElementById('formBayarDenda').action = '{{ url('/pengembalian') }}/' + data.id_pengembalian + '/bayar-denda';
             document.getElementById('bayar_kode').innerText = data.kode_pengembalian;
             document.getElementById('bayar_total').innerText = 'Rp ' + parseFloat(data.total_denda).toLocaleString('id-ID');
             openModal('modalBayarDenda');
         }
 
-        // Tampilkan Detail Pengembalian
         function viewPengembalianDetail(data) {
             const hasReturn = data.pengembalian != null;
             document.getElementById('dtl_kembali_kode').innerText = hasReturn ? data.pengembalian.kode_pengembalian : data.kode_transaksi;
@@ -660,20 +636,10 @@
             openModal('modalDetailPengembalian');
         }
 
-        // Konfirmasi Pembatalan Persetujuan Pengembalian
         function confirmBatalPengembalian(idPeminjaman, kodeTransaksi) {
-            document.getElementById('formDeletePengembalian').action = '/pengembalian/' + idPeminjaman;
+            document.getElementById('formDeletePengembalian').action = '{{ url('/pengembalian') }}/' + idPeminjaman;
             document.getElementById('deleteKodeKembali').innerText = kodeTransaksi;
             openModal('modalDeletePengembalian');
-        }
-
-        // Toggle Sidebar Mobile
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('mobile-open');
-            });
         }
     </script>
 </body>

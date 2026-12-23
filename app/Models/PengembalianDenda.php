@@ -9,7 +9,6 @@ class PengembalianDenda extends Model
 {
     use HasFactory;
 
-    // Modul 4: Jolin (Transaksi Pengembalian dan Denda)
     protected $table = 'pengembalian_denda';
     protected $primaryKey = 'id_pengembalian';
     public $timestamps = false;
@@ -28,7 +27,6 @@ class PengembalianDenda extends Model
         'catatan',
     ];
 
-    // Relasi ke Transaksi Peminjaman
     public function peminjaman()
     {
         return $this->belongsTo(Peminjaman::class, 'id_peminjaman', 'id_peminjaman');

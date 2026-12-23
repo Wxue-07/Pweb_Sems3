@@ -6,25 +6,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Manajemen Rak Buku - Sistem Perpustakaan Kampus</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Tema Warna Coklat Putih Perpustakaan PPRI -->
     <link rel="stylesheet" href="{{ asset('css/style-perpustakaan.css') }}">
 </head>
 <body>
 
-    <!-- Sidebar Komponen Bersama -->
     @include('partials.sidebar')
 
-    <!-- Main Content Wrapper -->
     <div class="main-wrapper">
-        <!-- Top Navbar -->
+
         <header class="top-navbar">
             <div class="top-left">
                 <button class="toggle-btn" id="sidebarToggle" aria-label="Toggle menu">
@@ -47,15 +42,13 @@
             </div>
         </header>
 
-        <!-- Main Content Area -->
         <main class="content-area">
-            <!-- Header Judul Modul -->
+
             <div class="page-header">
                 <h1>Manajemen Rak Buku</h1>
                 <p>Kelola data tata letak rak fisik perpustakaan kampus, kategori klasifikasi buku, dan kapasitas tampung eksemplar secara teratur.</p>
             </div>
 
-            <!-- Pesan Notifikasi Sukses / Gagal -->
             @if(session('success'))
                 <div class="alert-box" id="flashAlert">
                     <div class="alert-content">
@@ -90,7 +83,6 @@
                 </div>
             @endif
 
-            <!-- 4 Kartu Statistik Rak Buku -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-info">
@@ -133,17 +125,15 @@
                 </div>
             </div>
 
-            <!-- Form Filter & Pencarian Rak -->
             <div class="filter-card">
                 <form action="{{ route('rak.index') }}" method="GET" class="filter-form">
                     <div class="search-input-group">
                         <i class="bi bi-search"></i>
-                        <input type="text" name="search" class="form-control" 
-                               placeholder="Cari kode rak, nama rak, atau kategori buku..." 
+                        <input type="text" name="search" class="form-control"
+                               placeholder="Cari kode rak, nama rak, atau kategori buku..."
                                value="{{ request('search') }}">
                     </div>
 
-                    <!-- Filter Kategori -->
                     <select name="kategori" class="form-select" onchange="this.form.submit()">
                         <option value="">-- Semua Kategori Rak --</option>
                         @foreach($kategoriList as $k)
@@ -165,7 +155,6 @@
                 </form>
             </div>
 
-            <!-- Tabel Data Rak Buku -->
             <div class="table-card">
                 <div class="table-header-box">
                     <h3>
@@ -211,6 +200,9 @@
                                         <span class="badge-status success" style="font-size: 12.5px; font-weight: 700;">
                                             <i class="bi bi-box-seam"></i> {{ $item->kapasitas_maksimal }} Buku
                                         </span>
+                                        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 3px;">
+                                            Terisi: {{ $item->buku_count ?? 0 }} Judul
+                                        </div>
                                     </td>
                                     <td>
                                         <div style="font-size: 12px; color: var(--text-secondary); max-width: 250px;">
@@ -219,19 +211,19 @@
                                     </td>
                                     <td style="text-align: center;">
                                         <div class="action-group" style="justify-content: center;">
-                                            <!-- Tombol Detail -->
+
                                             <button type="button" class="btn-action view" title="Lihat Detail Rak & Buku"
                                                     onclick="viewRakDetail({{ json_encode($item) }})">
                                                 <i class="bi bi-eye"></i>
                                             </button>
-                                            <!-- Tombol Edit -->
+
                                             <button type="button" class="btn-action edit" title="Edit Informasi Rak"
                                                     onclick="editRakModal({{ json_encode($item) }})">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
-                                            <!-- Tombol Hapus -->
+
                                             <button type="button" class="btn-action delete" title="Hapus Rak Buku"
-                                                    onclick="confirmDeleteRak({{ $item->id_rak }}, '{{ addslashes($item->nama_rak) }}', '{{ $item->kode_rak }}')">
+                                                    onclick="confirmDeleteRak({{ $item->id_rak }}, {{ json_encode($item->nama_rak) }}, {{ json_encode($item->kode_rak) }})">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
                                         </div>
@@ -255,7 +247,6 @@
         </main>
     </div>
 
-    <!-- MODAL 1: Tambah Rak Buku Baru (Insert) -->
     <div class="modal-overlay" id="modalAddRak">
         <div class="modal-card">
             <div class="modal-header">
@@ -299,7 +290,6 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Edit Rak Buku (Update) -->
     <div class="modal-overlay" id="modalEditRak">
         <div class="modal-card">
             <div class="modal-header">
@@ -344,7 +334,6 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Detail Rak (Read Detail) -->
     <div class="modal-overlay" id="modalDetailRak">
         <div class="modal-card">
             <div class="modal-header">
@@ -367,6 +356,11 @@
                     <div class="detail-value" id="detail_kapasitas_rak" style="font-weight: 700; color: #79583F;">-</div>
                 </div>
 
+                <div class="detail-row">
+                    <div class="detail-label"><i class="bi bi-journals"></i> Judul Buku di Rak</div>
+                    <div class="detail-value" id="detail_jumlah_buku_rak">-</div>
+                </div>
+
                 <div class="detail-row" style="flex-direction: column; gap: 4px; border-bottom: none;">
                     <div class="detail-label"><i class="bi bi-card-text"></i> Keterangan Rak</div>
                     <div class="synopsis-box" id="detail_keterangan_rak">-</div>
@@ -378,7 +372,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Konfirmasi Hapus Rak (Delete) -->
     <div class="modal-overlay" id="modalDeleteRak">
         <div class="modal-card" style="max-width: 440px;">
             <div class="modal-header">
@@ -408,29 +401,21 @@
         </div>
     </div>
 
-    <!-- Javascript Sederhana Modal -->
+    <script src="{{ asset('js/perpustakaan.js') }}"></script>
     <script>
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-
-        // Tampilkan Detail Rak
         function viewRakDetail(data) {
             document.getElementById('detail_nama_rak').innerText = data.nama_rak;
             document.getElementById('detail_kode_badge').innerText = data.kode_rak;
             document.getElementById('detail_kategori_rak').innerText = data.kategori_buku || 'Umum';
             document.getElementById('detail_kapasitas_rak').innerText = data.kapasitas_maksimal + ' Buku';
+            document.getElementById('detail_jumlah_buku_rak').innerText = (data.buku_count ?? 0) + ' Judul Buku';
             document.getElementById('detail_keterangan_rak').innerText = data.keterangan || 'Tidak ada catatan tambahan.';
             openModal('modalDetailRak');
         }
 
-        // Buka Modal Edit Rak
         function editRakModal(data) {
-            document.getElementById('formEditRak').action = '/rak/' + data.id_rak;
+            document.getElementById('formEditRak').action = '{{ url('/rak') }}/' + data.id_rak;
             document.getElementById('edit_kode_rak').value = data.kode_rak;
             document.getElementById('edit_nama_rak').value = data.nama_rak;
             document.getElementById('edit_kategori').value = data.kategori_buku || '';
@@ -439,20 +424,10 @@
             openModal('modalEditRak');
         }
 
-        // Konfirmasi Hapus Rak
         function confirmDeleteRak(id, nama, kode) {
-            document.getElementById('formDeleteRak').action = '/rak/' + id;
+            document.getElementById('formDeleteRak').action = '{{ url('/rak') }}/' + id;
             document.getElementById('deleteRakNama').innerText = nama + ' (' + kode + ')';
             openModal('modalDeleteRak');
-        }
-
-        // Toggle Sidebar Mobile
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        if (sidebarToggle) {
-            sidebarToggle.addEventListener('click', () => {
-                sidebar.classList.toggle('mobile-open');
-            });
         }
     </script>
 </body>

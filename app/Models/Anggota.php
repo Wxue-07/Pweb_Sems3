@@ -9,15 +9,18 @@ class Anggota extends Model
 {
     use HasFactory;
 
-    // Modul 2: Budi Yanto (Manajemen Anggota)
     protected $table = 'anggota';
     protected $primaryKey = 'id_anggota';
     public $timestamps = false;
 
     protected $fillable = [
         'nomor_anggota',
+        'nomor_induk',
+        'nama',
         'nama_lengkap',
+        'role',
         'jenis_anggota',
+        'kontak',
         'nim_nidn',
         'program_studi',
         'email',
@@ -27,7 +30,6 @@ class Anggota extends Model
         'tanggal_bergabung',
     ];
 
-    // Relasi ke tabel transaksi peminjaman
     public function peminjaman()
     {
         return $this->hasMany(Peminjaman::class, 'id_anggota', 'id_anggota');
